@@ -1,0 +1,38 @@
+
+.env                        # Real credentials — use env.example.txt as template
+*.pem                       # SSL certificates
+*.key                       # Private keys
+secrets/                    # Any secrets folder
+
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+*.log
+
+# ── Vector DB local data ─────────────────────────────────────
+data/chroma/                # ChromaDB persisted locally
+data/assets/                # Extracted images/files
+data/                       # All local data (never commit ingested docs)
+
+# ── Node / Frontend (Phase 6) ────────────────────────────────
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env.local
+
+# ── IDE ──────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+.DS_Store

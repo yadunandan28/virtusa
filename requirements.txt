@@ -1,0 +1,133 @@
+# ============================================================
+# AI Banking Knowledge Assistant — Python Dependencies
+# ============================================================
+#
+# ENVIRONMENT: Python 3.12+
+#
+# INSTALL (in a virtual environment):
+#   python -m venv venv
+#   source venv/bin/activate
+#   pip install -r requirements.txt
+#
+# ⚠️  KNOWN PYTHON 3.12 COMPATIBILITY NOTES:
+#
+#   pymilvus < 2.5:  Requires milvus-lite which has no Python 3.12
+#                    wheel. Use pymilvus>=2.5.0 OR connect to a
+#                    standalone Milvus server (no milvus-lite needed).
+#                    For dev, use ChromaDB instead — no version issues.
+#
+#   torch:           Use torch>=2.2.0 for Python 3.12 support.
+#                    Older releases (2.0.x, 2.1.x) have no 3.12 wheel.
+#
+#   camelot-py:      Requires cv2 (opencv). Install with:
+#                    pip install "camelot-py[cv]"
+#                    If opencv fails: pip install camelot-py ghostscript
+#
+# Organised by phase/layer for clarity.
+# ============================================================
+
+# ── Core Framework ───────────────────────────────────────────
+python-dotenv>=1.0.1          # Loads .env into os.environ
+pydantic>=2.7.0               # Data validation and settings management
+pydantic-settings>=2.3.0      # Pydantic-based settings loader (reads .env)
+
+# ── Database — PostgreSQL (Structured Storage) ───────────────
+sqlalchemy>=2.0.30            # ORM for all PostgreSQL models
+psycopg2-binary>=2.9.9        # PostgreSQL driver (binary = no compile needed)
+alembic>=1.13.0               # Database schema migration management
+
+# ── Vector Database ──────────────────────────────────────────
+# Dev: ChromaDB — file-backed, zero infrastructure, Python 3.12 ✅
+chromadb>=0.5.0
+
+# Prod option A: Milvus — Python 3.12 requires >=2.5.0
+# Milvus 2.5+ drops milvus-lite dependency; connects to Milvus server.
+# Uncomment when deploying against a standalone Milvus instance:
+# pymilvus>=2.5.0
+
+# Prod option B: Weaviate — Python 3.12 ✅
+weaviate-client>=4.6.1
+
+# ── Embeddings ───────────────────────────────────────────────
+openai>=1.30.0                # OpenAI embeddings (text-embedding-3-small) + GPT-4o
+# Local on-prem embedding (production):
+sentence-transformers>=3.0.0  # BAAI/bge-large-en-v1.5 — no external API needed
+torch>=2.2.0                  # Required by sentence-transformers; 2.2+ has Py3.12 wheels
+
+# ── LLM Providers (Development) ──────────────────────────────
+groq>=0.9.0                   # Groq API (fast Llama 3.1 70B inference)
+mistralai>=1.0.0              # Mistral API (note: v1.x has different API than 0.4.x)
+
+# ── LangGraph / LangChain (Phase 4 — RAG Engine) ─────────────
+langgraph>=0.2.0              # Graph-based LLM workflow orchestration (stateful)
+langchain>=0.3.0              # Core LangChain utilities
+langchain-openai>=0.2.0       # LangChain ↔ OpenAI adapter
+langchain-community>=0.3.0    # Community integrations (BM25Retriever, loaders)
+langchain-text-splitters>=0.3.0  # SemanticChunker for meaning-boundary splitting
+
+# ── Document Processing (Phase 2) ────────────────────────────
+pymupdf>=1.24.0               # PDF: text + image extraction (import as fitz)
+pdfplumber>=0.11.0            # PDF: table extraction, stream mode
+camelot-py[cv]>=0.11.0        # PDF: table extraction, lattice mode (needs opencv)
+python-docx>=1.1.0            # Word (.docx) document processing
+openpyxl>=3.1.0               # Excel (.xlsx/.xlsm) file processing
+beautifulsoup4>=4.12.0        # HTML parsing (Confluence page exports)
+pytesseract>=0.3.10           # OCR wrapper for Tesseract (scanned PDFs)
+Pillow>=10.0.0                # Image handling (used by OCR + image extraction)
+
+# ── Email Processing (Phase 2) ────────────────────────────────
+extract-msg>=0.48.0           # Parse Outlook .msg files
+mail-parser>=3.15.0           # Parse standard .eml files
+
+# ── Keyword Search / BM25 (Phase 3) ──────────────────────────
+rank-bm25>=0.2.2              # BM25 algorithm — pure Python, no server needed
+# Production alternative (if Elasticsearch cluster available):
+# elasticsearch>=8.13.0
+
+# ── Security ─────────────────────────────────────────────────
+# cryptography is often pre-installed; pin loosely to avoid conflicts
+cryptography>=41.0.0          # AES-256 encryption at rest
+python-jose[cryptography]>=3.3.0  # JWT creation and verification
+passlib[bcrypt]>=1.7.4        # Password hashing (bcrypt)
+
+# ── Message Queue (Phase 2 — Ingestion pipeline) ─────────────
+redis>=5.0.0                  # Redis client for Streams message queue
+celery>=5.4.0                 # Distributed task queue for ingestion workers
+
+# ── API Layer (Phase 5+) ─────────────────────────────────────
+fastapi>=0.111.0              # REST API framework (async-first)
+uvicorn[standard]>=0.30.0     # ASGI server for FastAPI
+
+# ── Logging & Monitoring ─────────────────────────────────────
+structlog>=24.2.0             # Structured JSON logging (not print statements)
+python-json-logger>=2.0.7     # JSON formatter for stdlib logging
+
+# ── Testing ──────────────────────────────────────────────────
+pytest>=8.2.0
+pytest-asyncio>=0.23.0        # Async test support
+pytest-cov>=5.0.0             # Coverage reporting
+factory-boy>=3.3.0            # Model factories for test data
+faker>=25.0.0                 # Realistic fake data generation
+
+# ============================================================
+# INSTALLATION TROUBLESHOOTING
+# ============================================================
+#
+# Problem: pymilvus install fails with "milvus-lite" error
+# Cause:   milvus-lite has no Python 3.12 wheel
+# Fix:     Use ChromaDB for dev (already in this file).
+#          For prod Milvus, install pymilvus>=2.5.0 which removed
+#          the milvus-lite dependency.
+#
+# Problem: torch install is slow / large (~2GB)
+# Fix:     Install CPU-only torch (sufficient for embeddings):
+#          pip install torch --index-url https://download.pytorch.org/whl/cpu
+#
+# Problem: camelot-py fails (cv2 not found)
+# Fix:     pip install opencv-python-headless
+#          or use pdfplumber exclusively (stream mode only)
+#
+# Problem: psycopg2-binary compile error
+# Fix:     Ensure libpq-dev is installed: sudo apt-get install libpq-dev
+#          Or use: pip install "psycopg[binary]" as a drop-in replacement
+# ============================================================
