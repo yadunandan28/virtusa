@@ -43,7 +43,7 @@ MAX_QUERY_LENGTH = 2000     # Characters (~500 tokens max for GPT-4o)
 # These patterns indicate a user is attempting to override the system prompt.
 # This is a basic guard — more sophisticated detection can be added in Phase 4.
 INJECTION_PATTERNS = [
-    r"ignore (all |previous |your )?instructions",
+    r"ignore (.*)?instructions",
     r"forget (everything|all|your instructions)",
     r"you are now",
     r"new instructions:",

@@ -51,7 +51,8 @@ engine = create_engine(
     pool_size=settings.postgres_pool_size,
     max_overflow=settings.postgres_max_overflow,
     pool_pre_ping=True,    # Checks connection health before use (handles DB restarts)
-    echo=not settings.is_production,  # Log SQL queries in dev, silent in prod
+    echo=False, # Log SQL queries in dev, silent in prod
+    connect_args={"sslmode": "require"} 
 )
 
 # ── Session Factory ───────────────────────────────────────────────

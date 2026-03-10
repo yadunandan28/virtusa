@@ -101,6 +101,7 @@ class Settings(BaseSettings):
     ldap_base_dn: str = ""
 
     # ── Object Storage ───────────────────────────────────────
+    captioning_mode: Literal["context_aware", "ollama", "openai"] = "context_aware"  # rule_based=free, ollama=local VLM, openai=paid API
     object_store_type: Literal["local", "s3", "azure_blob"] = "local"
     object_store_path: str = "./data/assets"
     s3_bucket: str = ""

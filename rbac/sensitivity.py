@@ -175,6 +175,10 @@ def role_clearance_level(role_name: str) -> int:
     return max(sensitivity_numeric(s) for s in role.allowed_sensitivity)
 
 
+# Flat list of all valid sensitivity level names — used for validation
+ALL_SENSITIVITY_LEVELS = ["Public", "Internal", "Restricted", "Confidential"]
+
+
 def can_access(role_name: str, sensitivity_level: str) -> bool:
     """
     Returns True if a role is cleared to access a given sensitivity level.
