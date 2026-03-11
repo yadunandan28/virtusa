@@ -36,3 +36,4 @@ frontend/.env.local
 .idea/
 *.swp
 .DS_Store
+.env
