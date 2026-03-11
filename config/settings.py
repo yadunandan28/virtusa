@@ -62,7 +62,9 @@ class Settings(BaseSettings):
     # NOTE: pymilvus<2.5.0 does NOT support Python 3.12 (milvus-lite has no 3.12 wheel)
     #       Use pymilvus>=2.5.0 against a standalone Milvus server, OR use weaviate.
     vector_db_type: Literal["chroma", "milvus", "weaviate"] = "chroma"
-    chroma_persist_dir: str = "./data/chroma"
+    chroma_persist_dir: str = "./data/chroma_db"
+    chroma_host: str = ""           # empty = local file-backed; set for remote server
+    chroma_port: int = 8000         # remote Chroma HTTP server port
     milvus_host: str = "localhost"
     milvus_port: int = 19530
     weaviate_url: str = "http://localhost:8080"
